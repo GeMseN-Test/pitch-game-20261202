@@ -29,6 +29,11 @@ def main() -> None:
     assert 1 <= len(text) <= MAX_CHARS, (
         f"entry must be 1-{MAX_CHARS} chars, got {len(text)}"
     )
+    # Gate counts bytes too on a tie (smaller text wins an exact tie), so
+    # keep the entry plain ASCII: no multi-byte punctuation, no control
+    # characters, nothing the scorer could count differently from len().
+    assert text.isascii(), "entry must be plain ASCII (byte count == char count)"
+    assert all(ord(c) >= 32 for c in text), "entry must have no control chars"
     print(f"entry: {len(text)} chars ({len(text.encode())} bytes, "
           f"{len(text) / MAX_CHARS * 100:.1f}% of {MAX_CHARS})")
     out_dir = "/output"
